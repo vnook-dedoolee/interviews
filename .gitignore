@@ -1,0 +1,52 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+*.iml
+
+# Maven
+**/target/
+**/pom.xml.tag
+**/pom.xml.releaseBackup
+**/pom.xml.versionsBackup
+**/pom.xml.next
+**/release.properties
+**/dependency-reduced-pom.xml
+**/build.manifest
+**/project-suppression.xml
+**/.pyrolite
+
+# Node.js
+**/node_modules/
+**/package-lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# IDE-specific
+*.swp
+*.swo
+*~
+.vscode/
+.settings/
+.project
+.classpath
+
+# Compiled Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Other
+settings.json

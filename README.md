@@ -24,6 +24,7 @@ src/
 | 1   | `caesars_cipher` | Шифр Цезаря                                                               |
 | 2   | `find_index`     | Найти индекс, где сумма левых и правых чисел от индекса будет минимальной |
 | 3   | `merge`          | Слияние                                                                   |
+| 4   | `live-coding` | Шаблон Spring Boot для лайв кодинга (Web, Data JPA, Kafka, Lombok) |
 
 #### JavaScript
 

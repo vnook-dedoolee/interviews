@@ -1,4 +1,4 @@
-package yandex.java.market.src.main.java.org.example.model;
+package ru.vnook_dedoolee.model;
 
 import java.math.BigDecimal;
 

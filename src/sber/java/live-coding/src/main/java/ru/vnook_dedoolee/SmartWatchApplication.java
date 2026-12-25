@@ -4,9 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class LiveCodingApplication {
+public class SmartWatchApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(LiveCodingApplication.class, args);
+        SpringApplication.run(SmartWatchApplication.class, args);
     }
 }

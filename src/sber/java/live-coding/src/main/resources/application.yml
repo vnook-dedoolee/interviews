@@ -3,10 +3,10 @@ server:
 
 spring:
   application:
-    name: live-coding
+    name: smart-watch
 
   datasource:
-    url: jdbc:h2:mem:interviewsdb
+    url: jdbc:h2:mem:watchdb
     driver-class-name: org.h2.Driver
     username: sa
     password:
@@ -14,9 +14,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
-    properties:
-      format_sql: true
+    show-sql: false
 
   h2:
     console:
@@ -24,11 +22,6 @@ spring:
       path: /h2-console
 
   kafka:
-    bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
-    consumer:
-      group-id: interviews-group
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

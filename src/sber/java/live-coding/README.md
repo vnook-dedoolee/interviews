@@ -1,39 +1,85 @@
-# Live Coding Template
+# Умные Часы — Smart Watch
 
-Spring Boot шаблон для прохождения лайв кодинга на собеседовании в Сбер.
+## Задание
 
-## Package
+Написать приложение **«Умные Часы»** на Spring Boot.
 
-`ru.vnook_dedoolee`
+Реализовать 2 REST-эндпоинта:
+- **Выбрать режим** — устанавливает режим работы для часов
+- **Показать** — возвращает результат в зависимости от текущего режима
+
+Поддержать 2 режима работы:
+- **TIME** — показать текущее время
+- **WEATHER** — показать погоду
+
+---
 
 ## Стек
 
 - **Spring Boot 3.2.3**
-- **Spring Web** — REST API
-- **Spring Data JPA** — работа с БД
-- **Spring Kafka** — работа с Kafka
-- **Lombok** — уменьшение boilerplate кода
-- **H2 Database** — встроенная БД для разработки
+- **Java 17**
+- **Spring Data JPA** — хранение режимов с нативными запросами (upsert)
+- **Spring Kafka** — отправка событий об изменении режима
+- **H2 Database** — встроенная БД в памяти
+- **Lombok** — уменьшение boilerplate
+- **Maven**
+
+---
 
 ## Структура
 
 ```
 src/main/java/ru/vnook_dedoolee/
-├── LiveCodingApplication.java    — точка входа
-├── DataInitializer.java          — начальная инициализация данных
+├── SmartWatchApplication.java          — точка входа
 ├── controller/
-│   └── TaskController.java       — REST контроллер
-├── model/
-│   └── Task.java                 — JPA сущность
+│   └── WatchController.java            — REST контроллер
+├── entity/
+│   └── WatchModeEntity.java            — JPA сущность режима
+├── enums/
+│   └── WatchModeEnum.java              — перечисление режимов (TIME, WEATHER)
 ├── repository/
-│   └── TaskRepository.java       — репозиторий
+│   └── WatchModeRepository.java        — JPA репозиторий (нативный upsert)
 ├── service/
-│   └── TaskService.java          — сервисный слой
+│   └── WatchService.java               — бизнес-логика
 ├── producer/
-│   └── TaskProducer.java         — Kafka producer
-└── consumer/
-    └── TaskConsumer.java         — Kafka consumer
+│   └── WatchModeKafkaProducer.java     — отправка событий в Kafka
+└── dto/
+    └── WatchModeEvent.java             — DTO для Kafka-событий
 ```
+
+---
+
+## База данных
+
+Режимы устройств хранятся в H2 в памяти. Таблица `watch_mode_entity`:
+
+| Колонка         | Тип    | Описание                       |
+|-----------------|--------|--------------------------------|
+| device_id       | Long   | Primary Key                    |
+| watch_mode_enum | String | TIME / WEATHER                 |
+
+Репозиторий использует нативный запрос `INSERT ... ON CONFLICT ... DO UPDATE` для upsert-операции.
+
+H2 Console доступен по: **http://localhost:8080/h2-console**
+- JDBC URL: `jdbc:h2:mem:watchdb`
+- Username: `sa`, Password: (пустой)
+
+---
+
+## Kafka
+
+При каждом вызове `/api/watch/mode` отправляется событие в тему `watch-mode` (настраивается через `kafka.topic`).
+
+**Формат события (JSON):**
+
+```json
+{
+  "deviceId": 1,
+  "mode": "WEATHER"
+}
+```
+
+---
 
 ## Запуск
 
@@ -41,21 +87,69 @@ src/main/java/ru/vnook_dedoolee/
 mvn spring-boot:run
 ```
 
+Сервер запустится на: **http://localhost:8080**
+
+---
+
 ## API Endpoints
 
-| Method | Path                       | Description           |
-|--------|----------------------------|-----------------------|
-| GET    | /api/tasks                 | Получить все задачи   |
-| GET    | /api/tasks/{id}            | Получить задачу по ID |
-| POST   | /api/tasks                 | Создать задачу        |
-| PUT    | /api/tasks/{id}            | Обновить задачу       |
-| DELETE | /api/tasks/{id}            | Удалить задачу        |
-| GET    | /api/tasks/status/{status} | Фильтр по статусу     |
+### 1. Выбрать режим
 
-## H2 Console
+```
+PUT /api/watch/mode?deviceId=1&mode=TIME
+PUT /api/watch/mode?deviceId=1&mode=WEATHER
+```
 
-Доступно по адресу: http://localhost:8080/h2-console
+**Параметры:**
 
-- JDBC URL: `jdbc:h2:mem:interviewsdb`
-- Username: `sa`
-- Password: (пустой)
+| Параметр | Тип    | Описание              |
+|----------|--------|-----------------------|
+| deviceId | Long   | ID устройства         |
+| mode     | String | Режим: TIME или WEATHER |
+
+**Ответ:**
+```
+TIME
+```
+
+### 2. Показать
+
+```
+GET /api/watch/show?deviceId=1
+```
+
+**Параметры:**
+
+| Параметр | Тип    | Описание              | По умолчанию |
+|----------|--------|-----------------------|--------------|
+| deviceId | Long   | ID устройства         | 1            |
+
+**Ответ для режима TIME:**
+```
+Время: 14:30:45
+```
+
+**Ответ для режима WEATHER:**
+```
+Погода: +20°C, облачно
+```
+
+---
+
+## Пример использования
+
+```bash
+# Устанавливаем режим "Погода"
+curl -X PUT "http://localhost:8080/api/watch/mode?deviceId=1&mode=WEATHER"
+
+# Показываем результат
+curl "http://localhost:8080/api/watch/show?deviceId=1"
+# Ответ: Погода: +20°C, облачно
+
+# Переключаем режим на "Время"
+curl -X PUT "http://localhost:8080/api/watch/mode?deviceId=1&mode=TIME"
+
+# Показываем результат
+curl "http://localhost:8080/api/watch/show?deviceId=1"
+# Ответ: Время: 14:30:45
+```

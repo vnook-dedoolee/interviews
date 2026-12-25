@@ -1,6 +1,7 @@
 package ru.vnook_dedoolee.controller;
 
 import ru.vnook_dedoolee.model.Task;
+import ru.vnook_dedoolee.producer.TaskProducer;
 import ru.vnook_dedoolee.service.TaskService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import java.util.List;
 public class TaskController {
 
     private final TaskService taskService;
+    private final TaskProducer taskProducer;
 
     @GetMapping
     public ResponseEntity<List<Task>> getAll() {
@@ -32,6 +34,9 @@ public class TaskController {
     @PostMapping
     public ResponseEntity<Task> create(@RequestBody Task task) {
         Task created = taskService.create(task);
+
+        taskProducer.sendMessage(created);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
